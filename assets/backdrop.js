@@ -5,7 +5,7 @@
   var svg = document.getElementById('ink');
   if (!svg) return;
   var NS = 'http://www.w3.org/2000/svg';
-  var INK = '#141a2b', RED = '#b4443f', BRN = '#5e4034', CREAM = '#f8f1e4', OCH = '#d6a468', SAND = '#e6cba2', ROSE = '#e3b5a6';
+  var INK = '#2d3558', RED = '#cf6f63', BRN = '#8c6a60', CREAM = '#fbf5ec', OCH = '#e2bb8c', SAND = '#b9bfdc', ROSE = '#ecc2b6';
   var seed = 7;
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   function ur(a, b) { return a + (b - a) * rnd(); }
@@ -22,7 +22,8 @@
     var g = document.createElementNS(NS, 'g');
     g.setAttribute('class', 'pl');
     g.setAttribute('style', 'transform-origin:' + cx + 'px ' + cy + 'px;animation-duration:' + dur + 's;animation-delay:-' + f1(ur(0, dur)) + 's;--s:' + deg + 'deg');
-    g.innerHTML = html;
+    g.innerHTML = '<g filter="url(#wash)">' + html + '</g>';
+    if (parent.id === 'fans') g.style.opacity = '.88';
     parent.appendChild(g);
   }
 
@@ -64,13 +65,13 @@
     }
     var g = '<path d="' + shape(1, 1.05, .45) + '" fill="' + INK + '" opacity=".2" transform="translate(7 9)" filter="url(#bleed)"/>';
     // rim layers: black, red, brown, then cream body; each a little shorter and narrower so the rims show all round
-    g += '<path d="' + shape(1, 1, .42) + '" fill="' + INK + '"/>';
+    g += '<path d="' + shape(1, 1, .42) + '" fill="' + INK + '" opacity=".7"/>';
     g += '<path d="' + shape(.985, .955, .4) + '" fill="' + RED + '"/>';
     g += '<path d="' + shape(.93, .9, .38) + '" fill="' + BRN + '"/>';
-    g += '<path d="' + shape(.895, .87, .36) + '" fill="' + CREAM + '"/>';
+    g += '<path d="' + shape(.895, .87, .36) + '" fill="' + CREAM + '" opacity=".9"/>';
     g += '<path d="' + shape(.7, .8, .3) + '" fill="' + OCH + '" opacity=".75"/>';
     g += '<path d="' + shape(.56, .7, .26) + '" fill="' + CREAM + '"/>';
-    g += '<path d="' + shape(.4, .55, .22) + '" fill="' + SAND + '" opacity=".9"/>';
+    g += '<path d="' + shape(.4, .55, .22) + '" fill="' + SAND + '" opacity=".7"/>';
     g += '<path d="' + shape(.2, .4, .2) + '" fill="' + BRN + '" opacity=".85"/>';
     // the pale curled lip of the frond, broken where it rolls under
     g += '<path d="' + shape(.992, .985, .41) + '" fill="none" stroke="' + CREAM + '" stroke-width="4.5" opacity=".85" stroke-dasharray="' + Math.round(ur(40, 90)) + ' ' + Math.round(ur(18, 40)) + ' ' + Math.round(ur(90, 200)) + ' ' + Math.round(ur(20, 50)) + '" stroke-linecap="round" transform="translate(-1.5 -2.5)"/>';
@@ -86,8 +87,8 @@
         var px = bb[0] - tt[1] * hh, py = bb[1] + tt[0] * hh;
         dd += (dd ? 'L' : 'M') + f1(px) + ' ' + f1(py); dl += (dl ? 'L' : 'M') + f1(px + 2) + ' ' + f1(py + 2.5);
       }
-      g += '<path d="' + dl + '" fill="none" stroke="' + CREAM + '" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>';
-      g += '<path d="' + dd + '" fill="none" stroke="' + (q % 3 ? BRN : INK) + '" stroke-width="' + f1(ur(1, 2.8)) + '" opacity="' + f1(ur(.3, .55)) + '" stroke-linecap="round"/>';
+      g += '<path d="' + dl + '" fill="none" stroke="' + CREAM + '" stroke-width="3.5" opacity=".35" stroke-linecap="round"/>';
+      g += '<path d="' + dd + '" fill="none" stroke="' + (q % 3 ? BRN : INK) + '" stroke-width="' + f1(ur(1, 2.8)) + '" opacity="' + f1(ur(.12, .25)) + '" stroke-linecap="round"/>';
     }
     // curved gill lines and a few broad ochre streaks following the same curve
     var n = Math.round(W / 2.4) + 10, i2, j;
@@ -99,7 +100,7 @@
         d += (j ? 'L' : 'M') + f1(b[0] - t[1] * h) + ' ' + f1(b[1] + t[0] * h);
       }
       var streak = rnd() < .22;
-      g += '<path d="' + d + '" fill="none" stroke="' + (streak ? OCH : INK) + '" stroke-width="' + f1(streak ? ur(4, 8) : ur(.6, 1.6)) + '" stroke-linecap="round" opacity="' + f1(streak ? ur(.18, .3) : ur(.25, .5)) + '"/>';
+      g += '<path d="' + d + '" fill="none" stroke="' + (streak ? OCH : INK) + '" stroke-width="' + f1(streak ? ur(6, 12) : ur(.5, 1.1)) + '" stroke-linecap="round" opacity="' + f1(streak ? ur(.15, .25) : ur(.12, .25)) + '"/>';
     }
     
     return g;
@@ -142,7 +143,7 @@
       var a = ur(0, 6.283), d = Math.sqrt(rnd()) * spread;
       cs.push([cx + d * Math.cos(a), cy + d * Math.sin(a) * .8, ur(rmin, rmax)]);
     }
-    cs.forEach(function (c) { g += '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + f1(c[2] + 7) + '" fill="' + INK + '"/>'; });
+    cs.forEach(function (c) { g += '<circle cx="' + f1(c[0]) + '" cy="' + f1(c[1]) + '" r="' + f1(c[2] + 7) + '" fill="' + INK + '" opacity=".4"/>'; });
     cs.forEach(function (c, k) {
       if (k % 2) g += '<circle cx="' + f1(c[0] + 2) + '" cy="' + f1(c[1] + 3) + '" r="' + f1(c[2] + 2) + '" fill="' + RED + '"/>';
     });
@@ -158,7 +159,7 @@
   }
 
   var defs = document.createElementNS(NS, 'defs');
-  defs.innerHTML = '<filter id="bleed" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="smudge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.5"/></filter>';
+  defs.innerHTML = '<filter id="wash" x="-8%" y="-8%" width="116%" height="116%"><feTurbulence type="fractalNoise" baseFrequency=".011" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="18"/><feGaussianBlur stdDeviation="2.4"/></filter><filter id="bleed" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="10"/></filter><filter id="smudge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="7"/></filter>';
   svg.insertBefore(defs, svg.firstChild);
   var clouds = svg.querySelector('#clouds'), fans = svg.querySelector('#fans');
   if (!clouds || !fans) return;
