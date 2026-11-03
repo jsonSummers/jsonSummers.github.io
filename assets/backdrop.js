@@ -31,7 +31,7 @@
     var d1 = th, d2 = th + curl;
     var p1 = [ax + 0.55 * L * Math.cos(d1), ay + 0.55 * L * Math.sin(d1)];
     var p2 = [ax + L * Math.cos(d2), ay + L * Math.sin(d2)];
-    var w1 = ur(2, 4), w2 = ur(5, 9), ph1 = ur(0, 6), ph2 = ur(0, 6), sc = Math.round(ur(5, 9));
+    var w1 = ur(2, 4), w2 = ur(5, 9), ph1 = ur(0, 6), ph2 = ur(0, 6), sc = Math.round(ur(3, 6));
     function B(s) {
       var u = 1 - s;
       return [u * u * ax + 2 * u * s * p1[0] + s * s * p2[0], u * u * ay + 2 * u * s * p1[1] + s * s * p2[1]];
@@ -42,10 +42,10 @@
       var m = Math.hypot(x, y) || 1;
       return [x / m, y / m];
     }
-    function H(s) { return W * (0.05 + 0.95 * Math.pow(s, 0.85)) * (1 + 0.09 * Math.sin(w1 * s + ph1) + 0.05 * Math.sin(w2 * s + ph2) + 0.1 * vn(s * 5 + ph1 * 9) + 0.035 * vn(s * 23 + ph2 * 7)); }
+    function H(s) { return W * (0.06 + 0.94 * Math.pow(s, 0.6)) * (1 + 0.09 * Math.sin(w1 * s + ph1) + 0.05 * Math.sin(w2 * s + ph2) + 0.17 * vn(s * 7 + ph1 * 9) + 0.035 * vn(s * 23 + ph2 * 7)); }
     function edge(s, k, wf) {
       var b = B(s), t = T(s), h = H(s) * wf;
-      var j = (1 + 0.025 * vn(s * 41 + k * 7 + ph1 * 3)) * h * k;
+      var j = (1 + 0.045 * vn(s * 41 + k * 7 + ph1 * 3) + 0.07 * Math.sin(s * 17 + ph2 + k * 2) * s) * h * k;
       return [b[0] - t[1] * j, b[1] + t[0] * j];
     }
     function shape(smax, wf, capf) {
@@ -56,7 +56,7 @@
       for (i = 1; i < m; i++) {
         var a = Math.PI * i / m;                      // 0..PI across the end
         var k = Math.cos(a);                          // +1 (left) .. -1 (right)
-        var out = Math.sin(a) * capf * h * (1 + 0.3 * Math.abs(Math.sin(a * sc + vn(a * 3 + ph2) * 2)) + 0.12 * vn(a * 14 + ph1 * 5));
+        var out = Math.sin(a) * capf * h * (1 + 0.5 * Math.abs(Math.sin(a * sc + vn(a * 3 + ph2) * 2)) + 0.12 * vn(a * 14 + ph1 * 5));
         pts.push([b[0] - t[1] * h * k + t[0] * out, b[1] + t[0] * h * k + t[1] * out]);
       }
       for (i = n; i >= 0; i--) { s = smax * i / n; pts.push(edge(s, -1, wf)); }
@@ -72,6 +72,8 @@
     g += '<path d="' + shape(.56, .7, .26) + '" fill="' + CREAM + '"/>';
     g += '<path d="' + shape(.4, .55, .22) + '" fill="' + SAND + '" opacity=".9"/>';
     g += '<path d="' + shape(.2, .4, .2) + '" fill="' + BRN + '" opacity=".85"/>';
+    // the pale curled lip of the frond, broken where it rolls under
+    g += '<path d="' + shape(.992, .985, .41) + '" fill="none" stroke="' + CREAM + '" stroke-width="4.5" opacity=".85" stroke-dasharray="' + Math.round(ur(40, 90)) + ' ' + Math.round(ur(18, 40)) + ' ' + Math.round(ur(90, 200)) + ' ' + Math.round(ur(20, 50)) + '" stroke-linecap="round" transform="translate(-1.5 -2.5)"/>';
     // ink smudged along the lip, as on the painted original
     g += '<path d="' + shape(.985, .955, .4) + '" fill="none" stroke="' + INK + '" stroke-width="9" opacity=".5" filter="url(#smudge)"/>';
     g += '<path d="' + shape(.9, .88, .37) + '" fill="none" stroke="' + RED + '" stroke-width="12" opacity=".45" filter="url(#smudge)"/>';
@@ -127,8 +129,8 @@
     var g = '', i;
     for (i = 0; i < count; i++) {
       var f = count > 1 ? i / (count - 1) - .5 : 0;
-      var a = th + f * spread + ur(-.08, .08), curl = f * ur(1.6, 2.4) + ur(-.2, .2);
-      g += ribbon(ax, ay, a, L * ur(.8, 1.1), curl, W * ur(1.0, 1.4));
+      var a = th + f * spread + ur(-.08, .08), curl = f * ur(1.2, 2.4) + ur(-.45, .45);
+      g += ribbon(ax, ay, a, L * ur(.7, 1.0), curl, W * ur(1.7, 2.2));
     }
     return g;
   }
@@ -165,9 +167,9 @@
    [1550, 640, 22, 150], [310, 900, 24, 160], [770, 930, 22, 150], [1200, 910, 24, 160], [700, 500, 26, 200], [1010, 520, 24, 170]]
     .forEach(function (c) { sway(clouds, cloud(c[0], c[1], c[2], c[3], 16, 50), ur(55, 90), f1(ur(-1.4, 1.4)), c[0], c[1]); });
   // [apex x, apex y, direction (deg, -90 = up), length, spread (deg), ribbons, width]
-  [[640, 1080, -92, 640, 70, 5, 120], [1400, 1060, -128, 520, 60, 4, 100], [130, 1060, -52, 540, 60, 4, 100],
-   [1100, 30, 118, 470, 60, 4, 92], [330, 50, 62, 400, 55, 4, 86], [1640, 470, 182, 430, 50, 3, 90],
-   [-30, 520, 4, 380, 50, 3, 80], [880, 1080, -80, 420, 50, 3, 80], [760, -20, 94, 330, 45, 3, 70]]
+  [[640, 1080, -92, 620, 80, 6, 90], [1400, 1060, -128, 520, 70, 5, 78], [130, 1060, -52, 540, 70, 5, 78],
+   [1100, 30, 118, 470, 70, 5, 70], [330, 50, 62, 420, 65, 5, 66], [1640, 470, 182, 430, 60, 4, 68],
+   [-30, 520, 4, 390, 60, 4, 62], [880, 1080, -80, 420, 60, 4, 62], [760, -20, 94, 340, 55, 4, 56]]
     .forEach(function (f) { sway(fans, fountain(f[0], f[1], f[2] * R, f[3], f[4] * R, f[5], f[6]), ur(50, 85), f1(ur(1, 2.4) * (rnd() < .5 ? -1 : 1)), f[0], f[1]); });
   // long ink strokes that tie the bouquets and clouds together: [x0, y0, x1, y1, bend, width, colour, opacity]
   [[-40, 760, 420, 520, .3, 34, INK, .5], [1650, 800, 1180, 560, -.3, 40, INK, .5], [300, 330, 700, 120, -.25, 26, BRN, .45],
