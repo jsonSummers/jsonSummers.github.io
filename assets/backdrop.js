@@ -9,6 +9,8 @@
   var seed = 7;
   function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
   function ur(a, b) { return a + (b - a) * rnd(); }
+  var NT = [], ni; for (ni = 0; ni < 256; ni++) NT.push(rnd() * 2 - 1);
+  function vn(x) { var i = Math.floor(x), f = x - i; f = f * f * (3 - 2 * f); return NT[((i % 256) + 256) % 256] * (1 - f) + NT[(((i + 1) % 256) + 256) % 256] * f; }
   function f1(n) { return Math.round(n * 10) / 10; }
 
   function add(parent, html) {
@@ -40,10 +42,11 @@
       var m = Math.hypot(x, y) || 1;
       return [x / m, y / m];
     }
-    function H(s) { return W * (0.05 + 0.95 * Math.pow(s, 0.85)) * (1 + 0.09 * Math.sin(w1 * s + ph1) + 0.05 * Math.sin(w2 * s + ph2)); }
+    function H(s) { return W * (0.05 + 0.95 * Math.pow(s, 0.85)) * (1 + 0.09 * Math.sin(w1 * s + ph1) + 0.05 * Math.sin(w2 * s + ph2) + 0.1 * vn(s * 5 + ph1 * 9) + 0.035 * vn(s * 23 + ph2 * 7)); }
     function edge(s, k, wf) {
       var b = B(s), t = T(s), h = H(s) * wf;
-      return [b[0] - t[1] * h * k, b[1] + t[0] * h * k];
+      var j = (1 + 0.025 * vn(s * 41 + k * 7 + ph1 * 3)) * h * k;
+      return [b[0] - t[1] * j, b[1] + t[0] * j];
     }
     function shape(smax, wf, capf) {
       var pts = [], n = 22, i, s;
@@ -53,13 +56,13 @@
       for (i = 1; i < m; i++) {
         var a = Math.PI * i / m;                      // 0..PI across the end
         var k = Math.cos(a);                          // +1 (left) .. -1 (right)
-        var out = Math.sin(a) * capf * h * (1 + 0.28 * Math.abs(Math.sin(a * sc)));
+        var out = Math.sin(a) * capf * h * (1 + 0.3 * Math.abs(Math.sin(a * sc + vn(a * 3 + ph2) * 2)) + 0.12 * vn(a * 14 + ph1 * 5));
         pts.push([b[0] - t[1] * h * k + t[0] * out, b[1] + t[0] * h * k + t[1] * out]);
       }
       for (i = n; i >= 0; i--) { s = smax * i / n; pts.push(edge(s, -1, wf)); }
       return 'M' + pts.map(function (p) { return f1(p[0]) + ' ' + f1(p[1]); }).join('L') + 'Z';
     }
-    var g = '';
+    var g = '<path d="' + shape(1, 1.05, .45) + '" fill="' + INK + '" opacity=".2" transform="translate(7 9)" filter="url(#bleed)"/>';
     // rim layers: black, red, brown, then cream body; each a little shorter and narrower so the rims show all round
     g += '<path d="' + shape(1, 1, .42) + '" fill="' + INK + '"/>';
     g += '<path d="' + shape(.985, .955, .4) + '" fill="' + RED + '"/>';
@@ -72,6 +75,18 @@
     // ink smudged along the lip, as on the painted original
     g += '<path d="' + shape(.985, .955, .4) + '" fill="none" stroke="' + INK + '" stroke-width="9" opacity=".5" filter="url(#smudge)"/>';
     g += '<path d="' + shape(.9, .88, .37) + '" fill="none" stroke="' + RED + '" stroke-width="12" opacity=".45" filter="url(#smudge)"/>';
+    // growth ridges: wobbly arcs across the ribbon, a dark line with a pale one beside it so they stand up like the shelf of a bracket fungus
+    var nr = Math.round(ur(7, 12)), q, kk;
+    for (q = 0; q < nr; q++) {
+      var sq = .14 + .72 * (q + ur(.1, .9)) / nr, dd = '', dl = '', bow = ur(-.05, .08), o = ur(0, 99);
+      for (kk = -1; kk <= 1.001; kk += .1) {
+        var ss = sq + bow * (1 - kk * kk) + .012 * vn(kk * 6 + o), bb = B(ss), tt = T(ss), hh = H(ss) * .9 * kk;
+        var px = bb[0] - tt[1] * hh, py = bb[1] + tt[0] * hh;
+        dd += (dd ? 'L' : 'M') + f1(px) + ' ' + f1(py); dl += (dl ? 'L' : 'M') + f1(px + 2) + ' ' + f1(py + 2.5);
+      }
+      g += '<path d="' + dl + '" fill="none" stroke="' + CREAM + '" stroke-width="2.4" opacity=".6" stroke-linecap="round"/>';
+      g += '<path d="' + dd + '" fill="none" stroke="' + (q % 3 ? BRN : INK) + '" stroke-width="' + f1(ur(1, 2.8)) + '" opacity="' + f1(ur(.3, .55)) + '" stroke-linecap="round"/>';
+    }
     // curved gill lines and a few broad ochre streaks following the same curve
     var n = Math.round(W / 2.4) + 10, i2, j;
     for (i2 = 0; i2 < n; i2++) {
@@ -85,6 +100,26 @@
       g += '<path d="' + d + '" fill="none" stroke="' + (streak ? OCH : INK) + '" stroke-width="' + f1(streak ? ur(4, 8) : ur(.6, 1.6)) + '" stroke-linecap="round" opacity="' + f1(streak ? ur(.18, .3) : ur(.25, .5)) + '"/>';
     }
     
+    return g;
+  }
+
+  /* A sumi brush stroke: tapered, wobbling, with a soft bleed and a dry-brush edge of broken hairlines. */
+  function brush(x0, y0, x1, y1, bend, w, col, op) {
+    var cx = (x0 + x1) / 2 - (y1 - y0) * bend, cy = (y0 + y1) / 2 + (x1 - x0) * bend, n = 28, L = [], R = [], i, o = ur(0, 99), g = '';
+    for (i = 0; i <= n; i++) {
+      var s = i / n, u = 1 - s, x = u * u * x0 + 2 * u * s * cx + s * s * x1, y = u * u * y0 + 2 * u * s * cy + s * s * y1;
+      var tx = 2 * u * (cx - x0) + 2 * s * (x1 - cx), ty = 2 * u * (cy - y0) + 2 * s * (y1 - cy), m = Math.hypot(tx, ty) || 1;
+      var h = w * Math.pow(Math.sin(Math.PI * Math.min(1, s * 1.05)), .6) * (1 + .35 * vn(s * 7 + o)) / 2;
+      L.push([x - ty / m * h, y + tx / m * h]); R.push([x + ty / m * h, y - tx / m * h]);
+    }
+    var d = 'M' + L.concat(R.reverse()).map(function (p) { return f1(p[0]) + ' ' + f1(p[1]); }).join('L') + 'Z';
+    g += '<path d="' + d + '" fill="' + col + '" opacity="' + op + '" filter="url(#bleed)"/>';
+    g += '<path d="' + d + '" fill="' + col + '" opacity="' + f1(op * .6) + '"/>';
+    for (i = 0; i < 7; i++) {
+      var a = ur(.1, .6), b = a + ur(.25, .4), dd = '', j;
+      for (j = 0; j <= 10; j++) { var q = Math.round((a + (b - a) * j / 10) * n); var p = i % 2 ? L[Math.min(q, n)] : R[Math.min(n - q, n)]; dd += (j ? 'L' : 'M') + f1(p[0] + ur(-1, 1)) + ' ' + f1(p[1] + ur(-1, 1)); }
+      g += '<path d="' + dd + '" fill="none" stroke="' + col + '" stroke-width="' + f1(ur(.6, 1.6)) + '" opacity="' + f1(op * .7) + '"/>';
+    }
     return g;
   }
 
@@ -121,7 +156,7 @@
   }
 
   var defs = document.createElementNS(NS, 'defs');
-  defs.innerHTML = '<filter id="smudge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.5"/></filter>';
+  defs.innerHTML = '<filter id="bleed" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6"/></filter><filter id="smudge" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="3.5"/></filter>';
   svg.insertBefore(defs, svg.firstChild);
   var clouds = svg.querySelector('#clouds'), fans = svg.querySelector('#fans');
   if (!clouds || !fans) return;
@@ -134,4 +169,9 @@
    [1100, 30, 118, 470, 60, 4, 92], [330, 50, 62, 400, 55, 4, 86], [1640, 470, 182, 430, 50, 3, 90],
    [-30, 520, 4, 380, 50, 3, 80], [880, 1080, -80, 420, 50, 3, 80], [760, -20, 94, 330, 45, 3, 70]]
     .forEach(function (f) { sway(fans, fountain(f[0], f[1], f[2] * R, f[3], f[4] * R, f[5], f[6]), ur(50, 85), f1(ur(1, 2.4) * (rnd() < .5 ? -1 : 1)), f[0], f[1]); });
+  // long ink strokes that tie the bouquets and clouds together: [x0, y0, x1, y1, bend, width, colour, opacity]
+  [[-40, 760, 420, 520, .3, 34, INK, .5], [1650, 800, 1180, 560, -.3, 40, INK, .5], [300, 330, 700, 120, -.25, 26, BRN, .45],
+   [900, 160, 1350, 380, .3, 30, INK, .45], [60, 100, 240, 420, .2, 22, RED, .4], [1500, 120, 1340, 460, -.2, 24, RED, .4],
+   [520, 700, 880, 640, .3, 30, INK, .4], [1100, 940, 1500, 760, -.3, 34, BRN, .45], [200, 980, 520, 800, .25, 28, OCH, .5]]
+    .forEach(function (b) { sway(fans, brush(b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]), ur(60, 95), f1(ur(.8, 1.8) * (rnd() < .5 ? -1 : 1)), b[0], b[1]); });
 })();
