@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Photos · Jason M. Summers</title>
-<meta name="description" content="Photographs by Jason M. Summers.">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <link rel="preload" href="../assets/fonts/cormorant-garamond-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="../assets/fonts/mulish-500-latin.woff2" as="font" type="font/woff2" crossorigin>
@@ -58,7 +57,7 @@ footer a{text-decoration:none}
 <div class="backdrop photo-bg" id="bg" aria-hidden="true"></div>
 <div class="page">
 <header class="bar"><div class="bar-in">
-  <nav class="sites" aria-label="Sites"><a class="me here" href="../" aria-current="true" title="Jason Summers: photos and art"><span>J</span><span class="x"><span>ason </span></span><span>S</span><span class="x"><span>ummers</span></span></a><a class="bm away" href="https://bucatini-mickey.github.io/" title="Bucatini Mickey: films, games, photos and other hobbies"><span>B</span><span class="x"><span>ucatini </span></span><span>M</span><span class="x"><span>ickey</span></span></a></nav>
+  <nav class="sites" aria-label="Sites"><a class="me here" href="../" aria-current="true" title="Jason Summers"><span>J</span><span class="x"><span>ason </span></span><span>S</span><span class="x"><span>ummers</span></span></a><a class="bm away" href="https://bucatini-mickey.github.io/" title="Bucatini Mickey"><span>B</span><span class="x"><span>ucatini </span></span><span>M</span><span class="x"><span>ickey</span></span></a></nav>
   <nav class="pages" aria-label="Pages"><a href="../">Home</a><a href="../photos/" aria-current="page">Photos</a><a href="../art/">Art</a><button class="mode" id="mode" type="button" aria-label="Switch light or dark">Light</button></nav>
 </div></header>
 
@@ -116,7 +115,7 @@ footer a{text-decoration:none}
     grid.innerHTML=P.map((p,i)=>`<li><button type="button" data-i="${i}" aria-label="Open: ${esc(p.alt||'photograph '+(i+1))}"><img loading="lazy" decoding="async" width="${p.w}" height="${p.h}" alt="${esc(p.alt)}" style="background-image:url(${p.preview})" sizes="(max-width:700px) 92vw, 320px" srcset="${set_(p,640)} 640w, ${set_(p,1280)} 1280w" src="${set_(p,640)}"></button></li>`).join('');
     // the light box
     const lb=document.getElementById('lb'), li=document.getElementById('lbimg'), cap=document.getElementById('lbcap'); let at=0;
-    const show=i=>{ at=(i+P.length)%P.length; const p=P[at]; li.style.backgroundImage=`url(${set_(p,1280)})`; li.alt=p.alt||''; li.src=set_(p,2560); cap.textContent=p.alt||'' };
+    const show=i=>{ at=(i+P.length)%P.length; const p=P[at]; li.style.backgroundImage=`url(${set_(p,1280)})`; li.alt=p.alt||''; li.src=set_(p,2560); cap.textContent='' };
     grid.addEventListener('click',e=>{const b=e.target.closest('button[data-i]'); if(!b) return; show(+b.dataset.i); lb.showModal()});
     document.getElementById('lbprev').onclick=()=>show(at-1); document.getElementById('lbnext').onclick=()=>show(at+1); document.getElementById('lbclose').onclick=()=>lb.close();
     lb.addEventListener('click',e=>{if(e.target===lb) lb.close()});
